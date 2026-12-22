@@ -1,26 +1,25 @@
 """Check every set in sets.json against the published line tables (standard library only).
 
-python check.py [DIR]     DIR holds NAME.pl files; missing ones are downloaded from
-https://ericmoorhouse.org/pub/planes16/planes/NAME
+python check.py [DIR]     DIR (default: planes) holds the 13 line tables as NAME.pl, saved
+from https://ericmoorhouse.org/pub/planes16/planes/NAME
 
 A table has 273 lines of 17 points, 0-based. A name with an extra leading d is the dual
 plane: its points are the row numbers of the original table, its lines the original points.
 """
-import collections, hashlib, itertools, json, os, sys, urllib.request
+import collections, hashlib, itertools, json, os, sys
 
 BASE = "https://ericmoorhouse.org/pub/planes16/planes/"
 SELF = {"desarg", "demp", "dsfp"}          # names that start with d but are not duals
 data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sets.json")))
 folder = sys.argv[1] if len(sys.argv) > 1 else "planes"
-os.makedirs(folder, exist_ok=True)
+missing = [n for n in data["sha256_of_line_table"] if not os.path.exists(os.path.join(folder, n + ".pl"))]
+if missing:
+    sys.exit("save these files in %s first:\n" % folder + "\n".join(f"{BASE}{n}  as  {n}.pl" for n in missing))
 cache = {}
 
 def plane(name):
     if name not in cache:
         path = os.path.join(folder, name + ".pl")
-        if not os.path.exists(path):
-            with urllib.request.urlopen(BASE + name) as r, open(path, "wb") as f:
-                f.write(r.read())
         rows = [list(map(int, l.split())) for l in open(path) if l.strip()]
         digest = hashlib.sha256(json.dumps(rows).encode()).hexdigest()
         assert digest == data["sha256_of_line_table"][name], "table changed: " + name

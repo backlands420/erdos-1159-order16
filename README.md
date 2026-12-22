@@ -27,9 +27,9 @@ That a subplane of order √q has this property is classical.
 
 ## Check it
 ```sh
-python check.py            # Python 3 standard library only; downloads the 13 line tables
-python check.py DIR        # the same, with NAME.pl files already in DIR
+python check.py DIR        # Python 3 standard library only
 ```
+DIR holds the 13 line tables, saved by hand as `NAME.pl`; without them the script lists the files and their addresses.
 It tests that each table is a projective plane of order 16, builds the duals by transposing, and counts every
 line against every set. The line tables are from Eric Moorhouse's page
 [Projective Planes of Order 16](https://ericmoorhouse.org/pub/planes16/) and are not copied here; `sets.json` has the
